@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **`npc_director` (`Director:spawn_async`):** finds the ped it created when another ped stands nearer to the spawn point. `PED::GET_CLOSEST_PED` answers with one ped, so such a request timed out. A caller can now pass `async_candidates` (a function returning the ped handles near a point); the director skips the handles that were there before the create and adopts the first new one with the requested model. `timeout_ms` counts from the create, not from the model request. Without `async_candidates` nothing changes.
+
 ---
 
 ## [0.5.0] - 2026-12-13
