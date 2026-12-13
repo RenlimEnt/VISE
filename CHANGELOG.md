@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Overlay asset root without Luau (`core_dll.cpp`):** the overlay's asset root (the scripts folder) is now set whenever the overlay is enabled, not only when `vise-luau.asi` binds its UI bridge, so native plugins that take the bridge from `vise_core_get_ui_bridge` can `load_font` and `draw_image` on installs without Luau.
+
 ---
 
 ## [0.5.0] - 2026-12-13
