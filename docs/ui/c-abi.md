@@ -66,6 +66,27 @@ typedef struct vise_gameui_api_v1 {
 
 The map style calls and `vise_gameui_map_style_v1` are described in [Map blip styles](map.md).
 
+### Native plugins
+
+`vise-luau.asi` receives this table from the core. A native plugin takes a copy from
+`vise_core.dll` (`core/include/vise/core_runtime.h`):
+
+```c
+typedef int (VISE_CALL *get_gameui_fn)(void* out_api, uint32_t api_size);
+vise_gameui_api_v1 ui = {0};
+get_gameui_fn get = (get_gameui_fn)GetProcAddress(GetModuleHandleW(L"vise_core.dll"),
+                                                  "vise_core_get_gameui_api");
+if (get && get(&ui, sizeof ui) && ui.available &&
+    ui.size >= offsetof(vise_gameui_api_v1, prompt_show) + sizeof ui.prompt_show) {
+    /* ui.prompt_show(ui.ctx, "Talk", &id) ... */
+}
+```
+
+It answers 1 once the core has published the table for the matched build, 0 before that. The
+copy's `size` is the number of bytes written. Each call keeps the thread rule documented for it
+(most want the game thread: call them from a script fiber), and a native plugin removes what it added (prompts, rows, pictures, apps) in `vise_plugin_shutdown`:
+nothing tracks it per plugin.
+
 Every function takes `ctx` first. `size` and `version` are checked before use. Text is
 NUL-terminated UTF-8, at most 255 bytes, no control characters.
 

@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Game UI table for native plugins (`vise_core_get_gameui_api`, `core_runtime.h`):** copies the `vise_gameui_api_v1` table `vise-luau.asi` receives, so `.asi` plugins reach notices, prompts, pages, pause rows, pictures and the game atlas without Luau (`docs/ui/c-abi.md`).
+
 ---
 
 ## [0.5.0] - 2026-12-13
