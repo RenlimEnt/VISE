@@ -83,9 +83,15 @@ if (get && get(&ui, sizeof ui) && ui.available &&
 ```
 
 It answers 1 once the core has published the table for the matched build, 0 before that. The
-copy's `size` is the number of bytes written. Each call keeps the thread rule documented for it
-(most want the game thread: call them from a script fiber), and a native plugin removes what it added (prompts, rows, pictures, apps) in `vise_plugin_shutdown`:
-nothing tracks it per plugin.
+copy's `size` is the number of bytes written. Each call keeps the thread rule documented for it:
+most want the game thread, so call them from a script fiber.
+
+Nothing tracks per plugin what a native caller adds. Release it (prompts, rows, pictures, apps)
+from your script fiber once you no longer need it. Do not leave that to `vise_plugin_shutdown`: it
+runs on VISE's worker thread, where the game-thread calls (`picture_release`, `pause_row_remove`
+and the other removals) answer `VISE_ERR_UNAVAILABLE`. Whatever is still held when a plugin
+unloads stays in the game until it exits, and a reloaded plugin that adds it again holds a second
+copy.
 
 Every function takes `ctx` first. `size` and `version` are checked before use. Text is
 NUL-terminated UTF-8, at most 255 bytes, no control characters.

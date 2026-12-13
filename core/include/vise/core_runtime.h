@@ -94,8 +94,10 @@ VISE_CORE_API int VISE_CALL vise_core_get_ui_bridge(void* out_bridge, uint32_t b
  * Returns 1 once the core has published the table for the matched build (the
  * table's `available` and `status` tell which surfaces were verified), 0 before
  * that or on an invalid argument. The functions keep the threading rules
- * documented in game_ui.hpp; a native caller removes what it added (prompts,
- * rows, pictures, apps) before it unloads. */
+ * documented in game_ui.hpp. A native caller releases what it added (prompts,
+ * rows, pictures, apps) from its script fiber: vise_plugin_shutdown runs on
+ * the worker thread, where the game-thread removals answer
+ * VISE_ERR_UNAVAILABLE. */
 VISE_CORE_API int VISE_CALL vise_core_get_gameui_api(void* out_api, uint32_t api_size);
 
 /* Reports whether a VISE overlay/menu is currently open and capturing input. */
