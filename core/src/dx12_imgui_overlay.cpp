@@ -2171,7 +2171,15 @@ void Dx12ImGuiOverlay::rebuild_custom_fonts()
     if (fence_ && fence_->GetCompletedValue() < next_fence_value_.load(std::memory_order_acquire))
         return;
     ImGui::SetCurrentContext(imgui_ctx_);
+    // The backend takes the font atlas's SRV slot once, in ImGui_ImplDX12_Init.
+    // InvalidateDeviceObjects frees it through free_srv_descriptor, and CreateDeviceObjects below
+    // writes the new atlas into the same handle without taking it again. If the slot counted as
+    // free after a rebuild, the next image or canvas would be given it and overwrite the atlas
+    // descriptor (every text would sample that picture), and the rebuild after that would write
+    // the atlas over the picture's. So the slot stays taken across the rebuild.
+    keep_font_srv_slot_ = true;
     ImGui_ImplDX12_InvalidateDeviceObjects();
+    keep_font_srv_slot_ = false;
 
     ImGuiIO& io = ImGui::GetIO();
     io.Fonts->Clear();
@@ -2303,6 +2311,8 @@ void Dx12ImGuiOverlay::free_srv_descriptor(ImGui_ImplDX12_InitInfo* info,
     auto* self = static_cast<Dx12ImGuiOverlay*>(info->UserData);
     if (!self->srv_heap_ || self->srv_descriptor_size_ == 0u)
         return;
+    if (self->keep_font_srv_slot_)
+        return; // rebuild_custom_fonts(): the atlas is written back into this slot
 
     const SIZE_T base = self->srv_heap_->GetCPUDescriptorHandleForHeapStart().ptr;
     if (cpu.ptr < base)

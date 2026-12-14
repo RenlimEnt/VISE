@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **Overlay text turned into a picture after a font was loaded (`core/src/dx12_imgui_overlay.cpp`):** every font rebuild (any `vise.ui.load_font` of a new face or size, or a native plugin's) left the font atlas's SRV slot marked free, because ImGui's DX12 backend frees it in `InvalidateDeviceObjects` and writes the new atlas into the same handle without taking it again. The next new `vise.ui.draw_image` picture or canvas was then given that slot: all overlay text sampled the picture, and after the following rebuild the picture showed the font atlas. The slot now stays taken across a rebuild.
+
 ---
 
 ## [0.5.2] - 2026-12-14

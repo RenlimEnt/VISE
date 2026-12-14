@@ -417,6 +417,9 @@ private:
     UINT rtv_descriptor_size_ = 0u;
     UINT srv_descriptor_size_ = 0u;
     std::bitset<srv_heap_capacity> srv_used_mask_{};
+    // True only while rebuild_custom_fonts() invalidates the backend: the font atlas keeps its
+    // SRV slot.
+    bool keep_font_srv_slot_ = false;
     DXGI_FORMAT rtv_format_ = DXGI_FORMAT_UNKNOWN;
     std::array<FrameSlot, max_buffers> buffers_{};
     std::array<UINT64, max_buffers> imgui_frame_fences_{};
